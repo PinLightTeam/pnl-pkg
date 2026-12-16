@@ -1,0 +1,45 @@
+# Скомпилированные бинарные файлы и библиотеки
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+
+# Выходные файлы go build
+/bin/
+/build/
+/dist/
+*.out
+
+# Файлы рабочего пространства Go
+go.work
+go.work.sum
+
+# Каталог зависимостей (если используется vendor)
+vendor/
+
+# Покрытие тестами
+*.cover
+*.coverprofile
+coverage.out
+
+# Временные файлы IDE / редакторов
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Файлы операционной системы
+.DS_Store
+Thumbs.db
+
+# Файлы окружения
+.env
+.env.*
+
+# Логи и временные файлы
+*.log
+logs/
+*.tmp
+*.pid
