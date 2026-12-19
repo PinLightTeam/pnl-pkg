@@ -1,4 +1,4 @@
-package utils
+package slice
 
 func UniqueValues[T comparable](slice []T) []T {
 	seen := make(map[T]bool)
