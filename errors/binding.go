@@ -2,6 +2,7 @@ package errors
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/go-playground/validator/v10"
 )
 
 // Мапинг для автоматеческого определения типа ошибки
