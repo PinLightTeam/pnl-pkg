@@ -44,11 +44,11 @@ func ZapLogger(logger *zap.Logger) gin.HandlerFunc {
 
 		switch {
 		case status >= 500:
-			logger.Error("http request", fields...)
+			logger.Error("http requestctx", fields...)
 		case status >= 400:
-			logger.Warn("http request", fields...)
+			logger.Warn("http requestctx", fields...)
 		default:
-			logger.Info("http request", fields...)
+			logger.Info("http requestctx", fields...)
 		}
 	}
 }

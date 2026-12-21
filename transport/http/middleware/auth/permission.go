@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	http2 "github.com/PinLightTeam/pnl-pkg/transport/http"
 	"github.com/gin-gonic/gin"
 )
 
@@ -24,7 +25,7 @@ func ParsePermissions(header string) Permissions {
 
 // Has проверяет право глобально, а при непустом scope — ещё и на конкретный объект.
 func (p Permissions) Has(code, scope string) bool {
-	if _, ok := p[wildcard]; ok {
+	if _, ok := p[http2.Wildcard]; ok {
 		return true
 	}
 	if _, ok := p[code]; ok {
@@ -33,7 +34,7 @@ func (p Permissions) Has(code, scope string) bool {
 	if scope == "" {
 		return false
 	}
-	_, ok := p[code+scopeSeparator+scope]
+	_, ok := p[code+http2.ScopeSeparator+scope]
 	return ok
 }
 
@@ -98,7 +99,7 @@ func RequireAnyPermission(codes ...string) gin.HandlerFunc {
 
 // GetPermissions возвращает права из контекста; пустой набор, если middleware не подключён.
 func GetPermissions(c *gin.Context) Permissions {
-	if v, ok := c.Get(UserPermissionsKey); ok {
+	if v, ok := c.Get(http2.UserPermissionsKey); ok {
 		if p, ok := v.(Permissions); ok {
 			return p
 		}
@@ -107,7 +108,7 @@ func GetPermissions(c *gin.Context) Permissions {
 }
 
 func GetRoles(c *gin.Context) []string {
-	if v, ok := c.Get(UserRolesKey); ok {
+	if v, ok := c.Get(http2.UserRolesKey); ok {
 		if r, ok := v.([]string); ok {
 			return r
 		}
@@ -117,13 +118,13 @@ func GetRoles(c *gin.Context) []string {
 
 // loadPermissions разбирает заголовки один раз на запрос, даже если middleware стоят цепочкой.
 func loadPermissions(c *gin.Context) (Permissions, bool) {
-	if v, ok := c.Get(UserPermissionsKey); ok {
+	if v, ok := c.Get(http2.UserPermissionsKey); ok {
 		if p, ok := v.(Permissions); ok {
 			return p, true
 		}
 	}
 
-	userID, err := strconv.Atoi(c.GetHeader(userIdHeader))
+	userID, err := strconv.Atoi(c.GetHeader(http2.UserIdHeader))
 	if err != nil || userID <= 0 {
 		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
 			"error":  "unauthorized",
@@ -132,17 +133,17 @@ func loadPermissions(c *gin.Context) (Permissions, bool) {
 		return nil, false
 	}
 
-	perms := ParsePermissions(c.GetHeader(userPermissionsHeader))
+	perms := ParsePermissions(c.GetHeader(http2.UserPermissionsHeader))
 	roles := make([]string, 0)
-	for _, r := range strings.Split(c.GetHeader(userRolesHeader), ",") {
+	for _, r := range strings.Split(c.GetHeader(http2.UserRolesHeader), ",") {
 		if r = strings.TrimSpace(r); r != "" {
 			roles = append(roles, r)
 		}
 	}
 
-	c.Set(UserIDKey, userID)
-	c.Set(UserPermissionsKey, perms)
-	c.Set(UserRolesKey, roles)
+	c.Set(http2.UserIDKey, userID)
+	c.Set(http2.UserPermissionsKey, perms)
+	c.Set(http2.UserRolesKey, roles)
 	return perms, true
 }
 

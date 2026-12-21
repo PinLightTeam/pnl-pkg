@@ -30,13 +30,13 @@ go get github.com/PinLightTeam/pnl-pkg
 | [`transport/http/middleware/auth`](transport/http/middleware/auth) | Проверки пользователя, блокировки, ролей и permissions |
 | [`transport/http/middleware/checkers`](transport/http/middleware/checkers) | Проверка существования ресурса через переданную функцию |
 | [`transport/http/middleware/cache`](transport/http/middleware/cache) | Кэширование GET-ответов, хранилища Redis и Memory |
-| [`transport/http/rbac`](transport/http/rbac) | Системные роли и фоновая регистрация permissions |
+| [`rbac`](rbac) | Системные роли и фоновая регистрация permissions |
 | [`transport/http/utils`](transport/http/utils) | Разбор path-параметров и получение trace ID |
 | [`errors`](errors) | Типы ошибок, ошибки валидации и вспомогательные HTTP-преобразования |
 | [`pagination`](pagination) | Параметры страницы, ограничения, offset/limit и типизированный ответ |
-| [`redis`](redis) | Создание клиента Redis из конфигурации |
-| [`media/s3`](media/s3) | Загрузка файлов, дедупликация по исходному содержимому и обработка изображений |
-| [`media/validator`](media/validator) | Проверка размера, количества и MIME-типа фотографий |
+| [`redis`](infrastructure/redis) | Создание клиента Redis из конфигурации |
+| [`media`](media/s3) | Загрузка файлов, дедупликация по исходному содержимому и обработка изображений |
+| [`media`](media/validator) | Проверка размера, количества и MIME-типа фотографий |
 | [`types`](types) | `Photo`, `Photos`, географическая точка и преобразования для SQL |
 | [`utils`](utils) | Указатели, даты, числа, строки и срезы |
 
@@ -166,7 +166,7 @@ Middleware библиотеки **не проверяют токены** и не
 - `X-User-Roles` — разделённые запятыми назначенные роли.
 - `*` разрешает любую проверку через `Permissions.Has`.
 - `posts.update@post:42` — пример права на конкретный объект.
-- `GetPermissions(c).Has("posts.update", "post:42")` проверяет wildcard, глобальное право и право на указанный объект.
+- `GetPermissions(c).Has("posts.update", "post:42")` проверяет Wildcard, глобальное право и право на указанный объект.
 - `RequirePermission` и `RequireAnyPermission` не извлекают scope из URL: объектные проверки выполняются явно в обработчике.
 
 Паттерны прав раскрывает auth-бэкенд. Библиотека проверяет готовые точные коды, scoped-коды и `*`.
@@ -212,7 +212,7 @@ Middleware библиотеки **не проверяют токены** и не
 
 ### Файловое хранилище
 
-`media/s3.NewS3Storage` создаёт реализацию `Storage` из `StorageConfig` и logger. Интерфейс предоставляет загрузку одного или нескольких файлов, получение публичного URL и проверку существования объекта.
+`media` создаёт реализацию `Storage` из `StorageConfig` и logger. Интерфейс предоставляет загрузку одного или нескольких файлов, получение публичного URL и проверку существования объекта.
 
 Ключ объекта выводится из SHA-256 исходных байтов. Одинаковое исходное содержимое получает одинаковый ключ; объект может использоваться несколькими сущностями. Метода удаления в интерфейсе нет.
 
@@ -224,7 +224,7 @@ Middleware библиотеки **не проверяют токены** и не
 
 ### Проверка фотографий
 
-`media/validator` проверяет количество файлов, размер каждого и MIME-тип по содержимому. По умолчанию: до 10 файлов, до 5 МиБ каждый, JPEG/PNG/WebP. Ограничения меняются через `NewPhotoValidatorWithConfig`.
+`media` проверяет количество файлов, размер каждого и MIME-тип по содержимому. По умолчанию: до 10 файлов, до 5 МиБ каждый, JPEG/PNG/WebP. Ограничения меняются через `NewPhotoValidatorWithConfig`.
 
 ### Типы и утилиты
 

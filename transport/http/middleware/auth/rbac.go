@@ -4,7 +4,8 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/PinLightTeam/pnl-pkg/transport/http/rbac"
+	"github.com/PinLightTeam/pnl-pkg/rbac"
+	http2 "github.com/PinLightTeam/pnl-pkg/transport/http"
 	"github.com/gin-gonic/gin"
 )
 
@@ -32,8 +33,8 @@ func AdminOnly() gin.HandlerFunc {
 		}
 
 		// Сохраняем типизированные значения
-		c.Set(UserIDKey, userID)
-		c.Set(UserIsAdminKey, isAdmin)
+		c.Set(http2.UserIDKey, userID)
+		c.Set(http2.UserIsAdminKey, isAdmin)
 		c.Next()
 	}
 }
@@ -52,7 +53,7 @@ func RequireModerator() gin.HandlerFunc {
 			return
 		}
 		if isSuperuser {
-			c.Set(UserIsAdminKey, true)
+			c.Set(http2.UserIsAdminKey, true)
 		}
 		c.Next()
 	}
